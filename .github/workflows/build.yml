@@ -20,7 +20,9 @@ jobs:
           conan profile detect --force
       - name: Build
         run: |
-          CC=clang CXX=clang++ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          set -o pipefail
+          export CC=clang CXX=clang++
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release 2>&1 | tee log.txt || { echo "===== THE REAL ERROR ====="; grep -m1 -B40 -A8 "CMake Error" log.txt; exit 1; }
           cmake --build build
       - uses: actions/upload-artifact@v4
         with:
